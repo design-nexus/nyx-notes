@@ -157,12 +157,10 @@ impl Editor {
         root.set_hexpand(true);
         let hidden_tag = gtk::TextTag::builder()
             .name("markdown-delimiter")
-            .invisible(true)
             .build();
         buffer.tag_table().add(&hidden_tag);
         let fold_tag = gtk::TextTag::builder()
             .name("folded-heading")
-            .invisible(true)
             .build();
         buffer.tag_table().add(&fold_tag);
         let frontmatter_tag = gtk::TextTag::builder()
@@ -199,9 +197,8 @@ impl Editor {
         layout.blank.set_scale(0.3);
         layout.blank.set_pixels_above_lines(0);
         layout.blank.set_pixels_below_lines(0);
-        layout.bullet.set_invisible(true);
-        // The checkbox is drawn in the room the indent leaves.
-        layout.check.set_invisible(true);
+        // Note: avoid `invisible(true)` on TextTags — GTK4's `iter_set_from_byte_offset`
+        // aborts during GtkSourceView 5's `_gtk_source_annotations_draw`.
         layout.task.set_indent(CHECK + CHECK_GAP);
         layout.code.set_scale(0.86);
         layout.code.set_pixels_above_lines(0);
@@ -209,7 +206,6 @@ impl Editor {
         layout.code.set_pixels_inside_wrap(1);
         layout.code.set_indent(14);
         layout.done.set_strikethrough(true);
-        layout.hidden_properties.set_invisible(true);
         layout.chip_room.set_pixels_below_lines(CHIP_ROOM);
         let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         chips.add_css_class("property-chips");

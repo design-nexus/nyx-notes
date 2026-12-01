@@ -99,12 +99,17 @@ impl Reader {
     }
     fn widget(self: &Rc<Self>, block: &ReadBlock) -> gtk::Widget {
         let container = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        container.add_css_class("notes-read-block");
         container.set_margin_top(6);
         container.set_margin_bottom(6);
-        container.set_margin_start(24);
-        container.set_margin_end(24);
+        container.set_margin_start(36);
+        container.set_margin_end(36);
         match &block.kind {
-            ReadKind::Rule => container.append(&gtk::Separator::new(gtk::Orientation::Horizontal)),
+            ReadKind::Rule => {
+                let sep = gtk::Separator::new(gtk::Orientation::Horizontal);
+                sep.add_css_class("notes-rule");
+                container.append(&sep);
+            }
             ReadKind::Code(language) => {
                 let buffer = sourceview5::Buffer::new(None);
                 use sourceview5::prelude::*;
@@ -124,18 +129,23 @@ impl Reader {
                         .as_ref(),
                 );
                 let view = sourceview5::View::with_buffer(&buffer);
-                view.add_css_class("notes-editor");
+                view.add_css_class("notes-code-block");
                 view.set_editable(false);
                 view.set_monospace(true);
                 view.set_wrap_mode(gtk::WrapMode::WordChar);
+                view.set_top_margin(10);
+                view.set_bottom_margin(10);
+                view.set_left_margin(14);
+                view.set_right_margin(14);
                 let scroll = gtk::ScrolledWindow::builder()
                     .hscrollbar_policy(gtk::PolicyType::Never)
                     .vscrollbar_policy(gtk::PolicyType::External)
                     .min_content_height(48)
-                    .max_content_height(280)
+                    .max_content_height(320)
                     .propagate_natural_height(true)
                     .child(&view)
                     .build();
+                scroll.add_css_class("notes-code-card");
                 container.append(&scroll);
             }
             ReadKind::Embed { target, wiki } => {
@@ -181,6 +191,7 @@ impl Reader {
             }
             _ => {
                 let label = self.label(block);
+                label.add_css_class("notes-body");
                 if let ReadKind::Heading(level) = block.kind {
                     label.add_css_class(&format!("notes-heading-{level}"));
                 }
@@ -189,10 +200,15 @@ impl Reader {
                 }
                 if matches!(block.kind, ReadKind::Table) {
                     let grid = gtk::Grid::new();
+                    grid.add_css_class("notes-table");
                     grid.set_column_spacing(0);
                     grid.set_row_spacing(0);
-                    for (row, line) in block
-                        .text
+                    let src = if block.markup.is_empty() {
+                        &block.text
+                    } else {
+                        &block.markup
+                    };
+                    for (row, line) in src
                         .lines()
                         .filter(|l| !l.trim().is_empty())
                         .enumerate()
@@ -200,22 +216,29 @@ impl Reader {
                         for (column, cell) in
                             line.trim_end_matches("  │  ").split("  │  ").enumerate()
                         {
-                            let value = gtk::Label::new(Some(cell));
+                            let value = self.markup_label(cell);
                             value.set_xalign(0.0);
+                            value.set_yalign(0.0);
                             value.set_wrap(true);
-                            value.set_hexpand(true);
+                            value.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+                            value.set_width_chars(14);
+                            value.set_max_width_chars(38);
+                            value.set_hexpand(false);
                             value.add_css_class("notes-table-cell");
                             if row == 0 {
                                 value.add_css_class("heading");
+                            } else if row % 2 == 0 {
+                                value.add_css_class("even");
                             }
                             grid.attach(&value, column as i32, row as i32, 1, 1);
                         }
                     }
                     let scroll = gtk::ScrolledWindow::builder()
-                        .hscrollbar_policy(gtk::PolicyType::External)
+                        .hscrollbar_policy(gtk::PolicyType::Automatic)
                         .vscrollbar_policy(gtk::PolicyType::Never)
                         .child(&grid)
                         .build();
+                    scroll.add_css_class("notes-table-card");
                     container.append(&scroll);
                 } else {
                     container.append(&label);
@@ -225,12 +248,15 @@ impl Reader {
         container.upcast()
     }
     fn label(&self, block: &ReadBlock) -> gtk::Label {
+        self.markup_label(&block.markup)
+    }
+    fn markup_label(&self, markup: &str) -> gtk::Label {
         let label = gtk::Label::new(None);
         label.set_xalign(0.0);
         label.set_wrap(true);
         label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
         label.set_selectable(true);
-        label.set_markup(&block.markup);
+        label.set_markup(markup);
         let handler = self.on_link.borrow().clone();
         let source = self.path.borrow().clone();
         label.connect_activate_link(move |_, target| {

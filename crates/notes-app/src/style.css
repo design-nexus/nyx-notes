@@ -22,12 +22,49 @@ window.notes-window notebook > header tab:checked { background: alpha(@theme_tex
 window.notes-window scrollbar { min-width: 0; min-height: 0; opacity: 0; }
 window.notes-window .notes-reader { background: @theme_bg; color: @theme_text; }
 window.notes-window .notes-reader row { padding: 0; background: @theme_bg; }
-window.notes-window .notes-heading-1 { font-size: 1.7em; font-weight: 700; }
-window.notes-window .notes-heading-2 { font-size: 1.4em; font-weight: 700; }
-window.notes-window .notes-heading-3 { font-size: 1.2em; font-weight: 700; }
-window.notes-window .notes-heading-4, window.notes-window .notes-heading-5, window.notes-window .notes-heading-6 { font-weight: 700; }
-window.notes-window .notes-callout { border-left: 3px solid @theme_accent; padding-left: 12px; }
-window.notes-window .notes-table-cell { padding: 6px 10px; }
+window.notes-window .notes-body { font-size: 14.5px; line-height: 1.55; }
+window.notes-window .notes-heading-1 { font-size: 1.75em; font-weight: 700; margin-top: 10px; margin-bottom: 4px; }
+window.notes-window .notes-heading-2 { font-size: 1.4em; font-weight: 700; margin-top: 14px; margin-bottom: 2px; }
+window.notes-window .notes-heading-3 { font-size: 1.18em; font-weight: 700; margin-top: 10px; }
+window.notes-window .notes-heading-4, window.notes-window .notes-heading-5, window.notes-window .notes-heading-6 { font-weight: 700; margin-top: 6px; }
+window.notes-window .notes-rule { margin: 8px 0; background: alpha(@theme_text, 0.12); min-height: 1px; }
+window.notes-window .notes-callout {
+  border-left: 3px solid @theme_accent;
+  background: alpha(@theme_accent, 0.06);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+}
+window.notes-window .notes-code-card {
+  border: 1px solid alpha(@theme_text, 0.10);
+  border-radius: 8px;
+  background: alpha(@theme_text, 0.04);
+}
+window.notes-window .notes-code-block, window.notes-window .notes-code-block text {
+  background: transparent;
+  color: @theme_text;
+  font-size: 13px;
+}
+window.notes-window .notes-table-card {
+  border: 1px solid alpha(@theme_text, 0.12);
+  border-radius: 8px;
+}
+window.notes-window .notes-table-card scrollbar {
+  min-height: 6px;
+  opacity: 0.7;
+}
+window.notes-window .notes-table-cell {
+  padding: 8px 12px;
+  border-bottom: 1px solid alpha(@theme_text, 0.08);
+  border-right: 1px solid alpha(@theme_text, 0.06);
+}
+window.notes-window .notes-table-cell.heading {
+  font-weight: 700;
+  background: alpha(@theme_text, 0.06);
+  border-bottom: 1px solid alpha(@theme_text, 0.14);
+}
+window.notes-window .notes-table-cell.even {
+  background: alpha(@theme_text, 0.02);
+}
 /* The graph window and the history and conflict dialogs: their panes meet without a
    line. The main window's sheet draws one between its panes (base2.css wins there). */
 window.notes-window paned > separator { background-color: @theme_bg; background-image: none; border: none; box-shadow: none; min-width: 1px; }
